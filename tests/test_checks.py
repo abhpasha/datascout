@@ -68,6 +68,19 @@ def test_pii_email():
     assert check_pii(df)[0].column == "contact"
 
 
+def test_pii_ignores_surrounding_whitespace_without_changing_data():
+    df = pd.DataFrame(
+        {
+            "email": [" a@example.org ", "\tb@example.org"],
+            "phone": [" +1 (416) 555-0199 ", "\t+1 (647) 555-0101"],
+            "note": [" a b@example.org ", " no contact "],
+        }
+    )
+    original = df.copy()
+    assert {issue.column for issue in check_pii(df)} == {"email", "phone"}
+    pd.testing.assert_frame_equal(df, original)
+
+
 def test_skip():
     df = pd.DataFrame({"a": [1, 1], "b": [2, 2]})
     assert not any(i.check == "duplicate_rows" for i in run_checks(df, skip=["duplicate_rows"]))

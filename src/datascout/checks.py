@@ -216,7 +216,7 @@ def _looks_like_phone(s: pd.Series) -> pd.Series:
 def check_pii(df: pd.DataFrame, threshold: float = 0.5) -> list[Issue]:
     issues = []
     for col, s in _text_columns(df):
-        sample = s.head(1000)
+        sample = s.head(1000).str.strip()
         if sample.str.match(EMAIL_RE).mean() >= threshold:
             kind = "email addresses"
         elif _looks_like_phone(sample).mean() >= threshold:
